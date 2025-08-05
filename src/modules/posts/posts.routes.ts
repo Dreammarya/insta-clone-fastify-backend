@@ -1,16 +1,25 @@
-import type { FastifyInstance, FastifyPluginAsync } from "fastify";
-import { postsService } from "./posts.service";
-import { CreatePostDto } from "./posts.types";
+import { FastifyInstance } from "fastify";
+import { getAllPosts, createPost } from "./posts.service";
 
-const postsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance) => {
-  const service = postsService(fastify);
-
-  fastify.post<{ Body: CreatePostDto }>("/posts", async (request, reply) => {
-    const newPost = await service.create(request.body);
-
-    // Return a 201 Created status code with the new post object
-    return reply.code(201).send(newPost);
+export async function postsRoutes(fastify: FastifyInstance) {
+  // GET /posts - Get all posts
+  fastify.get("/posts", async (request, reply) => {
+    try {
+      const posts = await getAllPosts(fastify);
+      reply.code(200).send(posts);
+    } catch (error) {
+      reply.code(500).send({ error: "Failed to fetch posts" });
+    }
   });
-};
 
-export { postsRoutes };
+  // POST /posts - Create a new post
+  fastify.post("/posts", async (request, reply) => {
+    try {
+      const postData = request.body as { img_url: string; caption: string };
+      const newPost = await createPost(fastify, postData);
+      reply.code(201).send(newPost);
+    } catch (error) {
+      reply.code(500).send({ error: "Failed to create post" });
+    }
+  });
+}
