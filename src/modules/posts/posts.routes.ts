@@ -12,13 +12,33 @@ export async function postsRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // POST /posts - Create a new post
+  // POST /posts - Create a new post with optional file upload
   fastify.post("/posts", async (request, reply) => {
     try {
-      const postData = request.body as { img_url: string; caption: string };
-      const newPost = await createPost(fastify, postData);
-      reply.code(201).send(newPost);
+      // Handle multipart form data
+      const data = await request.file();
+      
+      if (data) {
+        // If file is uploaded
+        const buffer = await data.toBuffer();
+        const postData = {
+          caption: data.fields.caption?.value as string || "",
+          file: {
+            buffer: buffer,
+            filename: data.filename
+          }
+        };
+        
+        const newPost = await createPost(fastify, postData);
+        reply.code(201).send(newPost);
+      } else {
+        // If no file, handle as JSON (backward compatibility)
+        const postData = request.body as { caption: string };
+        const newPost = await createPost(fastify, { caption: postData.caption });
+        reply.code(201).send(newPost);
+      }
     } catch (error) {
+      console.error("Error creating post:", error);
       reply.code(500).send({ error: "Failed to create post" });
     }
   });
