@@ -18,11 +18,7 @@ describe("POST /posts", () => {
         getAll: jest.fn(),
         create: jest.fn().mockReturnValue(createdPost),
       },
-      reels: {
-        getAll: jest.fn(),
-        create: jest.fn(),
-      },
-    } as any);
+    });
 
     app.register(postsRoutes);
 
@@ -50,11 +46,7 @@ describe("POST /posts", () => {
         getAll: jest.fn().mockReturnValue(mockPosts),
         create: jest.fn(),
       },
-      reels: {
-        getAll: jest.fn(),
-        create: jest.fn(),
-      },
-    } as any);
+    });
 
     app.register(postsRoutes);
 
